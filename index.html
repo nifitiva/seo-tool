@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEO Keyword Research Studio – Google Search Volume & Intent Analytics</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Local Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- BACKGROUND DECORATIONS -->
+  <div class="bg-blur blur-1"></div>
+  <div class="bg-blur blur-2"></div>
+
+  <!-- NAVIGATION HEADER -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-logo-container">
+          <i class="fa-solid fa-wand-magic-sparkles logo-icon animate-pulse"></i>
+        </div>
+        <div>
+          <span class="brand-title">SEO RESEARCH</span>
+          <span class="brand-subtitle">Keyword intelligence Studio</span>
+        </div>
+      </div>
+      
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="search-panel"><i class="fa-solid fa-search"></i> Research Studio</button>
+        <button class="nav-tab" data-tab="audit-panel" id="tab-audit-btn"><i class="fa-solid fa-gauge-high"></i> Website Auditor</button>
+        <button class="nav-tab" data-tab="history-panel"><i class="fa-solid fa-clock-rotate-left"></i> Analysis Logs</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN WRAPPER -->
+  <main class="container">
+    
+    <!-- SEARCH TAB SECTION -->
+    <section id="search-panel" class="tab-content active animate-fade-in">
+      
+      <!-- HERO SEARCH CARD -->
+      <div class="search-hero">
+        <div class="hero-text">
+          <h1>Discover Google Keyword Analytics Instantly</h1>
+          <p>Uncover search volume, SEO difficulty, advertiser CPC, organic competition, and buyer intents directly from Google.</p>
+        </div>
+        
+        <!-- Search Mode Toggle -->
+        <div class="mode-toggle-container">
+          <button type="button" class="mode-pill active" id="mode-single-btn">Single Keyword</button>
+          <button type="button" class="mode-pill" id="mode-bulk-btn">Bulk Keywords (Comma Separated)</button>
+        </div>
+        
+        <form id="keyword-search-form" class="search-form">
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-field-icon"></i>
+            <input type="text" id="keyword-input" placeholder="Enter keyword phrase (e.g., polycab wires price, local plumbing, best cctv)" required autocomplete="off">
+          </div>
+          
+          <div class="options-row">
+            <div class="select-wrapper">
+              <i class="fa-solid fa-location-dot select-icon"></i>
+              <select id="location-select">
+                <option value="in" selected>India (google.co.in)</option>
+                <option value="us">United States (google.com)</option>
+                <option value="gb">United Kingdom (google.co.uk)</option>
+                <option value="ae">United Arab Emirates (google.ae)</option>
+                <option value="ca">Canada (google.ca)</option>
+                <option value="au">Australia (google.com.au)</option>
+              </select>
+            </div>
+            
+            <button type="submit" class="btn-primary" id="search-button">
+              <i class="fa-solid fa-spinner fa-spin btn-spinner hidden"></i>
+              <span class="btn-text"><i class="fa-solid fa-bolt"></i> Analyze Keyword</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- BULK KEYWORDS MATRIX (Visible in Bulk Mode) -->
+      <div id="bulk-matrix-section" class="glass-card table-section hidden animate-fade-in">
+        <div class="table-header-row">
+          <div>
+            <h3><i class="fa-solid fa-table-list header-icon-blue"></i> Bulk Keywords Comparison Matrix</h3>
+            <span class="card-sub-header">Overview of all analyzed keywords searched at once</span>
+          </div>
+          <button class="btn-secondary" id="btn-export-bulk-csv"><i class="fa-solid fa-file-csv"></i> Export Matrix</button>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Keyword Phrase</th>
+                <th class="text-right">Avg. Volume</th>
+                <th class="text-right">Volume (1m)</th>
+                <th class="text-right">Volume (12m)</th>
+                <th>Search Intent</th>
+                <th class="text-right">SEO Difficulty</th>
+                <th class="text-right">CPC (USD)</th>
+                <th>Top Competitor</th>
+                <th class="text-center">Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="bulk-matrix-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MAIN RESULTS DASHBOARD (Initial hidden) -->
+      <div id="results-dashboard" class="hidden">
+
+        
+        <!-- SEED KEYWORD HEADLINE -->
+        <div class="keyword-headline-row">
+          <div class="headline-meta">
+            <span class="tag-label">ANALYZED KEYWORD</span>
+            <h2 id="searched-keyword-title">Keyword Name</h2>
+          </div>
+          <div class="headline-actions">
+            <button class="btn-secondary" id="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Export Suggestions</button>
+          </div>
+        </div>
+
+        <!-- MAIN METRIC CARDS -->
+        <div class="metrics-grid">
+          
+          <!-- SEARCH VOLUME CARD -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <span>Avg. Search Volume</span>
+              <div class="metric-icon-bg bg-vol"><i class="fa-solid fa-chart-simple"></i></div>
+            </div>
+            <div class="metric-content">
+              <h3 id="metric-volume">0</h3>
+              <p class="metric-desc">Est. monthly Google searches</p>
+            </div>
+            <div class="metric-footer">
+              <span class="status-indicator-dot success-bg"></span>
+              <span id="metric-volume-status">High search traffic</span>
+            </div>
+          </div>
+
+          <!-- SEO DIFFICULTY CARD -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <span>Keyword Difficulty (KD%)</span>
+              <div class="metric-icon-bg bg-kd"><i class="fa-solid fa-gauge-high"></i></div>
+            </div>
+            <div class="metric-content">
+              <div class="difficulty-display">
+                <h3 id="metric-kd">0%</h3>
+                <div class="progress-bar-container">
+                  <div class="progress-fill" id="kd-progress-fill" style="width: 0%"></div>
+                </div>
+              </div>
+              <p class="metric-desc" id="metric-kd-label">Easy to compete</p>
+            </div>
+            <div class="metric-footer">
+              <span id="metric-kd-desc">Good opportunity for rankings</span>
+            </div>
+          </div>
+
+          <!-- ESTIMATED CPC CARD -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <span>Cost Per Click (CPC)</span>
+              <div class="metric-icon-bg bg-cpc"><i class="fa-solid fa-dollar-sign"></i></div>
+            </div>
+            <div class="metric-content">
+              <h3 id="metric-cpc">$0.00</h3>
+              <p class="metric-desc">Est. advertiser bidding value</p>
+            </div>
+            <div class="metric-footer">
+              <span class="status-indicator-dot warning-bg"></span>
+              <span id="metric-cpc-status">Moderate commercial value</span>
+            </div>
+          </div>
+
+          <!-- SEARCH INTENT CARD -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <span>Search Intent Profile</span>
+              <div class="metric-icon-bg bg-intent"><i class="fa-solid fa-bullseye"></i></div>
+            </div>
+            <div class="metric-content">
+              <h3 id="metric-intent">Informational</h3>
+              <p class="metric-desc">User query search objective</p>
+            </div>
+            <div class="metric-footer">
+              <span class="intent-badge-compact" id="metric-intent-badge">INFO</span>
+            </div>
+          </div>
+
+          <!-- PAST 1 MONTH VOLUME CARD -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <span>Volume (Past 1 Month)</span>
+              <div class="metric-icon-bg bg-vol"><i class="fa-solid fa-calendar-day"></i></div>
+            </div>
+            <div class="metric-content">
+              <h3 id="metric-volume-past-1-month">0</h3>
+              <p class="metric-desc">Searches in the last 30 days</p>
+            </div>
+            <div class="metric-footer">
+              <span class="status-indicator-dot success-bg"></span>
+              <span>Updated live from search trends</span>
+            </div>
+          </div>
+
+          <!-- PAST 12 MONTHS VOLUME CARD -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <span>Volume (Past 12 Months)</span>
+              <div class="metric-icon-bg bg-kd"><i class="fa-solid fa-calendar-days"></i></div>
+            </div>
+            <div class="metric-content">
+              <h3 id="metric-volume-past-12-months">0</h3>
+              <p class="metric-desc">Accumulated annual searches</p>
+            </div>
+            <div class="metric-footer">
+              <span class="status-indicator-dot success-bg"></span>
+              <span>Total yearly index volume</span>
+            </div>
+          </div>
+
+
+        </div>
+
+        <!-- TREND CHART & RELATED QUERIES PANEL -->
+        <div class="layout-row">
+          
+          <!-- TREND LINE CHART -->
+          <div class="glass-card flex-2 chart-card-container">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-chart-line header-icon-blue"></i> Search Volume 12-Month Trend</h3>
+              <span class="card-sub-header">Monthly search fluctuations on Google</span>
+            </div>
+            <div class="chart-body">
+              <canvas id="trends-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- PEOPLE ALSO ASK & RELATED SEARCHES -->
+          <div class="glass-card flex-1 details-side-panel">
+            <div class="side-panel-section">
+              <div class="card-header border-none">
+                <h3><i class="fa-solid fa-question-circle header-icon-gold"></i> People Also Ask</h3>
+                <span class="card-sub-header">Google questions scraped live</span>
+              </div>
+              <div class="vertical-links-list" id="paa-container">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <div class="side-panel-section spacing-top">
+              <div class="card-header border-none">
+                <h3><i class="fa-solid fa-arrow-trend-up header-icon-green"></i> Related Google Searches</h3>
+                <span class="card-sub-header">Secondary terms queries</span>
+              </div>
+              <div class="tag-cloud-container" id="related-searches-container">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- EXPANDED KEYWORD SUGGESTIONS TABLE -->
+        <div class="glass-card table-section">
+          <div class="table-header-row">
+            <div>
+              <h3><i class="fa-solid fa-key header-icon-purple"></i> Keyword Autocomplete Extensions</h3>
+              <span class="card-sub-header">High-value long-tail phrases expanded from your seed</span>
+            </div>
+            <div class="filters-panel">
+              <input type="text" id="table-filter-input" placeholder="Filter suggestion results..." class="table-search-input">
+              <div class="select-wrapper-small">
+                <select id="intent-filter">
+                  <option value="all">All Intents</option>
+                  <option value="Informational">Informational</option>
+                  <option value="Commercial">Commercial</option>
+                  <option value="Transactional">Transactional</option>
+                  <option value="Navigational">Navigational</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="keyword">Suggested Keyword Phrase <i class="fa-solid fa-sort"></i></th>
+                  <th class="sortable text-right" data-sort="searchVolume">Avg. Volume <i class="fa-solid fa-sort"></i></th>
+                  <th class="sortable" data-sort="intent">Search Intent <i class="fa-solid fa-sort"></i></th>
+                  <th class="sortable text-right" data-sort="difficulty">SEO Difficulty <i class="fa-solid fa-sort"></i></th>
+                  <th class="sortable text-right" data-sort="cpc">CPC (USD) <i class="fa-solid fa-sort"></i></th>
+                  <th class="text-center">Analyze</th>
+                </tr>
+              </thead>
+              <tbody id="suggestions-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ORGANIC SEARCH COMPETITOR ANALYZER -->
+        <div class="glass-card serp-section">
+          <div class="card-header border-none">
+            <div class="serp-header-top">
+              <h3><i class="fa-solid fa-trophy header-icon-gold"></i> Live Google SERP Competitor Rank Analysis</h3>
+              <span class="badge active-badge" id="serp-total-results-badge">0 results found</span>
+            </div>
+            <span class="card-sub-header">Top ranking organic URLs in Google for the keyword. Evaluate title matches and content structures.</span>
+          </div>
+
+          <div class="competitors-list" id="competitors-container">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- NO KEYWORD STATE / WELCOME CARD -->
+      <div id="welcome-card" class="glass-card welcome-state text-center">
+        <div class="welcome-icon-box">
+          <i class="fa-solid fa-circle-nodes"></i>
+        </div>
+        <h2>Awaiting Seed Keyword Input</h2>
+        <p>Type any keyword in the search bar above and click "Analyze Keyword". The tool will query Google Suggest and crawl the search page to generate extensive volume estimates, competitor links, PAA questions, intent analysis, and ranking difficulty metrics.</p>
+    </section>
+
+    <!-- WEBSITE AUDITOR PANEL -->
+    <section id="audit-panel" class="tab-content animate-fade-in">
+      
+      <!-- AUDIT SEARCH HERO -->
+      <div class="search-hero">
+        <div class="hero-text">
+          <h1>On-Page Website SEO Keyword Auditor</h1>
+          <p>Crawl any webpage instantly. Analyze meta tags, inspect header hierarchy, calculate keyword density, and identify critical SEO improvements.</p>
+        </div>
+        
+        <form id="website-audit-form" class="search-form">
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-globe search-field-icon"></i>
+            <input type="text" id="audit-url-input" placeholder="Enter website URL to audit (e.g., nifitiva.com, https://example.com)" required autocomplete="off">
+          </div>
+          
+          <div class="options-row justify-end" style="justify-content: flex-end;">
+            <button type="submit" class="btn-primary" id="audit-button">
+              <i class="fa-solid fa-spinner fa-spin btn-spinner hidden" id="audit-spinner"></i>
+              <span class="btn-text" id="audit-btn-text"><i class="fa-solid fa-gauge-high"></i> Audit Website SEO</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- AUDIT RESULTS DASHBOARD (Initially hidden) -->
+      <div id="audit-results-dashboard" class="hidden">
+        
+        <!-- URL & Domain Meta -->
+        <div class="keyword-headline-row">
+          <div class="headline-meta">
+            <span class="tag-label">SEO WEB AUDIT COMPLETED</span>
+            <h2 id="audited-website-domain">example.com</h2>
+            <p id="audited-full-url" style="font-size:0.8rem; color:var(--text-muted); font-family:var(--font-mono)"></p>
+          </div>
+        </div>
+
+        <!-- AUDIT MAIN SCORES & SUMMARY -->
+        <div class="metrics-grid">
+          <!-- circular score card -->
+          <div class="glass-card metric-card text-center" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <span style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">Overall SEO Score</span>
+            <div class="score-circle-container">
+              <svg class="score-circle-svg" viewBox="0 0 100 100">
+                <circle class="score-circle-bg" cx="50" cy="50" r="42" />
+                <circle class="score-circle-bar" id="audit-score-bar" cx="50" cy="50" r="42" style="stroke-dashoffset: 263.89;" />
+              </svg>
+              <div class="score-circle-text" id="audit-score-text">0%</div>
+            </div>
+            <span class="status-indicator-dot success-bg" id="audit-score-status-dot" style="margin-top:10px;"></span>
+            <span id="audit-score-status-text" style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Good standing</span>
+          </div>
+
+          <!-- Total Words Count -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <span>Text Word Count</span>
+              <div class="metric-icon-bg bg-vol"><i class="fa-solid fa-file-lines"></i></div>
+            </div>
+            <div class="metric-content">
+              <h3 id="audit-word-count">0</h3>
+              <p class="metric-desc">Total indexable words discovered</p>
+            </div>
+            <div class="metric-footer">
+              <span class="status-indicator-dot success-bg" id="audit-word-count-dot"></span>
+              <span id="audit-word-count-status">Optimal text volume</span>
+            </div>
+          </div>
+
+          <!-- Heading Tags Count -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <span>Discovered Headings</span>
+              <div class="metric-icon-bg bg-kd"><i class="fa-solid fa-heading"></i></div>
+            </div>
+            <div class="metric-content">
+              <h3 id="audit-headings-count">0</h3>
+              <p class="metric-desc" id="audit-headings-split">H1: 0 | H2: 0 | H3: 0 | H4: 0</p>
+            </div>
+            <div class="metric-footer">
+              <span class="status-indicator-dot success-bg" id="audit-headings-dot"></span>
+              <span id="audit-headings-status">Structured layout</span>
+            </div>
+          </div>
+
+          <!-- Total Images Count -->
+          <div class="glass-card metric-card">
+            <div class="metric-header">
+              <span>Page Media Images</span>
+              <div class="metric-icon-bg bg-cpc"><i class="fa-solid fa-image"></i></div>
+            </div>
+            <div class="metric-content">
+              <h3 id="audit-images-count">0</h3>
+              <p class="metric-desc" id="audit-images-missing-alt">0 missing 'alt' descriptors</p>
+            </div>
+            <div class="metric-footer">
+              <span class="status-indicator-dot success-bg" id="audit-images-dot"></span>
+              <span id="audit-images-status">Image optimization</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHECKS SUMMARY BAR -->
+        <div class="glass-card status-pills-row" style="margin-bottom:24px; padding:15px 24px; display:flex; gap:15px; justify-content:space-around;">
+          <div class="status-pill-item text-center">
+            <span style="display:block; font-size:0.75rem; color:var(--text-muted)">Passed Checks</span>
+            <strong style="color:var(--accent-green); font-size:1.4rem" id="audit-passed-count">0</strong>
+          </div>
+          <div style="border-right:1px solid var(--border-color)"></div>
+          <div class="status-pill-item text-center">
+            <span style="display:block; font-size:0.75rem; color:var(--text-muted)">Warnings</span>
+            <strong style="color:var(--accent-gold); font-size:1.4rem" id="audit-warnings-count">0</strong>
+          </div>
+          <div style="border-right:1px solid var(--border-color)"></div>
+          <div class="status-pill-item text-center">
+            <span style="display:block; font-size:0.75rem; color:var(--text-muted)">Critical Errors</span>
+            <strong style="color:var(--accent-red); font-size:1.4rem" id="audit-errors-count">0</strong>
+          </div>
+        </div>
+
+        <!-- ON-PAGE KEYWORD OPPORTUNITIES & RECOMMENDED SEED KEYWORDS -->
+        <div class="layout-row">
+          
+          <!-- KEYWORD OPPORTUNITIES AND RECOMMENDED TERMS -->
+          <div class="glass-card flex-1">
+            <div class="card-header border-none">
+              <h3><i class="fa-solid fa-lightbulb header-icon-gold animate-pulse"></i> High-Potential Keyword Suggestions</h3>
+              <span class="card-sub-header">Recommended keyword seeds to research in the Studio, deduced from page contents. Click any tag to run instantly.</span>
+            </div>
+            <div class="tag-cloud-container margin-top-20" id="audit-recommendations-container" style="padding-top:10px;">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- HTML RAW HEADERS STRUCTURING -->
+          <div class="glass-card flex-1">
+            <div class="card-header border-none">
+              <h3><i class="fa-solid fa-sitemap header-icon-blue"></i> Page Heading Hierarchy Map</h3>
+              <span class="card-sub-header">Audit how text headings flow on your landing page</span>
+            </div>
+            <div class="heading-hierarchy-map" id="audit-heading-hierarchy-map" style="max-height:220px; overflow-y:auto; padding-top:10px;">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- SEO DETAILED CHECKS LIST -->
+        <div class="glass-card table-section">
+          <div class="table-header-row">
+            <div>
+              <h3><i class="fa-solid fa-list-check header-icon-purple"></i> Detailed SEO Health Audit Checklist</h3>
+              <span class="card-sub-header">Review passed metrics, warnings, and error messages</span>
+            </div>
+            <div class="filters-panel">
+              <div class="select-wrapper-small" style="max-width:200px; width:100%">
+                <select id="audit-check-filter" style="width:100%">
+                  <option value="all" selected>All Audit Checks</option>
+                  <option value="critical">Critical Errors Only</option>
+                  <option value="warning">Warnings Only</option>
+                  <option value="passed">Passed Checks Only</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="audit-checklist-cards" id="audit-checklist-cards-container">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- ON-PAGE KEYWORD DENSITY ANALYZER -->
+        <div class="glass-card table-section">
+          <div class="table-header-row">
+            <div>
+              <h3><i class="fa-solid fa-percent header-icon-green"></i> On-Page Keyword Density Analytics</h3>
+              <span class="card-sub-header">Track the most popular single words and multi-word phrases on the audited page. Ideal density is 1% to 2.5%.</span>
+            </div>
+            <div class="mode-toggle-container" style="margin-bottom:0; max-width:320px;">
+              <button type="button" class="mode-pill active" id="btn-density-1w" style="padding: 6px 12px; font-size:0.75rem;">1-Word Phrases</button>
+              <button type="button" class="mode-pill" id="btn-density-2w" style="padding: 6px 12px; font-size:0.75rem;">2-Word Phrases</button>
+              <button type="button" class="mode-pill" id="btn-density-3w" style="padding: 6px 12px; font-size:0.75rem;">3-Word Phrases</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Keyword Phrase</th>
+                  <th class="text-right">Occurrences Count</th>
+                  <th class="text-right">Keyword Density (%)</th>
+                  <th class="text-center">Google Suggest Action</th>
+                </tr>
+              </thead>
+              <tbody id="density-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- NO URL STATE / WELCOME CARD -->
+      <div id="welcome-audit-card" class="glass-card welcome-state text-center">
+        <div class="welcome-icon-box" style="background: hsla(200, 85%, 55%, 0.15); color: var(--accent-blue)">
+          <i class="fa-solid fa-laptop-code"></i>
+        </div>
+        <h2>Awaiting URL SEO Audit Input</h2>
+        <p>Type any website address above (e.g. `nifitiva.com` or `https://google.com`) and click "Audit Website SEO". The scanner will load the page, calculate heading tree maps, missing image description alts, title and description length counts, open-graph elements, viewport parameters, and word frequency tables.</p>
+      </div>
+
+    </section>
+
+    <!-- HISTORICAL ANALYSIS LOGS PANEL -->
+    <section id="history-panel" class="tab-content animate-fade-in">
+      <div class="glass-card history-card">
+        <div class="card-header flex-header">
+          <div>
+            <h2><i class="fa-solid fa-clock-rotate-left header-icon-blue"></i> Saved Research Logs</h2>
+            <span class="card-sub-header">Access all searches performed in this session</span>
+          </div>
+          <button class="btn-danger" id="btn-clear-history"><i class="fa-solid fa-trash-can"></i> Clear All History</button>
+        </div>
+
+        <div class="table-responsive margin-top-20">
+          <table>
+            <thead>
+              <tr>
+                <th>Analyzed Date</th>
+                <th>Keyword Searched</th>
+                <th>Google Region</th>
+                <th class="text-right">Volume</th>
+                <th class="text-right">Difficulty</th>
+                <th class="text-right">Suggestions Count</th>
+                <th class="text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body">
+              <tr>
+                <td colspan="7" class="text-center">No searches logged yet. Type a query above to start.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- NOTIFICATION TOAST OVERLAY -->
+  <div id="toast-message-box" class="toast hidden">
+    <i class="fa-solid fa-circle-info toast-icon"></i>
+    <span id="toast-message-text">Report processed successfully!</span>
+  </div>
+
+  <!-- Custom script file -->
+  <script src="app.js"></script>
+</body>
+</html>
